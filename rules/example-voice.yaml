@@ -1,0 +1,33 @@
+# A rules file belongs to the writer, not to corpus-guard.
+#
+# The tool holds no opinions of its own. When it blocks a draft it is quoting
+# these rules back at you, so the fix is either the draft or this file, and
+# both are your call.
+
+# Where the verified sources live, relative to this file.
+corpus: ../tests/fixtures/corpus
+
+# Names and figures that are true but deliberately not in the corpus.
+# Every entry here is a hole in the guard, so keep the list short and
+# justify each one in a comment.
+allow: []
+# Example of the shape. Every entry is a hole in the guard, so keep the list
+# short and justify each one in a comment:
+#
+# allow:
+#   - Kubernetes   # named in the team charter, which is not a checked source
+
+# ---------------------------------------------------------------------------
+# Everything below is parsed and ignored by v0. Only the `fact` category runs.
+# These sections are kept here so a rules file written today keeps working when
+# the checks ship, rather than needing a migration.
+# ---------------------------------------------------------------------------
+
+# tone:
+#   banned_phrases:
+#     - best-in-class
+#     - move the needle
+
+# typography:
+#   ban_em_dashes: true
+#   quotes: straight
