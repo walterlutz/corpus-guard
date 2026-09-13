@@ -1,0 +1,11 @@
+{
+  "suite": "ingest-service batch throughput",
+  "recorded": "2026-01-16",
+  "baseline_median_seconds": 4.2,
+  "candidate_median_seconds": 2.9,
+  "improvement_percent": 31,
+  "rows_per_batch": 12000,
+  "runs": 50,
+  "hardware": "c6i.2xlarge",
+  "notes": "Measured on the staging dataset only. Production traffic was not replayed."
+}
