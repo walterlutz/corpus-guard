@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Lint
+        run: |
+          ruff check src tests
+          ruff format --check src tests
+
+      - name: Test
+        run: pytest -q
+
+      - name: Control draft must pass against the corpus alone (exit 0)
+        run: corpus-guard check tests/fixtures/passing.md --corpus tests/fixtures/corpus
+
+      - name: Hallucinated draft must be blocked (exit 1)
+        run: |
+          if corpus-guard check tests/fixtures/hallucinated.md --corpus tests/fixtures/corpus; then
+            echo "::error::hallucinated.md passed; the fact check regressed"
+            exit 1
+          fi
+
+      - name: A draft inside the corpus must be refused (exit 2)
+        run: |
+          set +e
+          corpus-guard check tests/fixtures/corpus/changelog.md --corpus tests/fixtures/corpus
+          code=$?
+          set -e
+          if [ "$code" -ne 2 ]; then
+            echo "::error::expected exit 2 when the draft is inside the corpus, got $code"
+            exit 1
+          fi
